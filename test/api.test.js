@@ -61,3 +61,15 @@ test('missing user falls back to anonymous', () => {
   const msg = store.add({ text: 'no name' });
   assert.equal(msg.user, 'anonymous');
 });
+
+test('clientId is preserved when provided', () => {
+  const store = createMessageStore();
+  const msg = store.add({ user: 'alice', text: 'hi', clientId: 'tab-123' });
+  assert.equal(msg.clientId, 'tab-123');
+});
+
+test('clientId defaults to null when absent', () => {
+  const store = createMessageStore();
+  const msg = store.add({ user: 'alice', text: 'hi' });
+  assert.equal(msg.clientId, null);
+});

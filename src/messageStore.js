@@ -11,7 +11,7 @@ export function createMessageStore(limit = DEFAULT_LIMIT) {
     list() {
       return messages.slice();
     },
-    add({ user, text }) {
+    add({ user, text, clientId }) {
       const trimmedText = String(text ?? '').trim();
       const trimmedUser = String(user ?? '').trim() || 'anonymous';
       if (!trimmedText) {
@@ -21,6 +21,9 @@ export function createMessageStore(limit = DEFAULT_LIMIT) {
         id: randomUUID(),
         user: trimmedUser,
         text: trimmedText,
+        // Identifies the originating client so each tab can align its own
+        // messages correctly, independent of the (possibly shared) username.
+        clientId: clientId ? String(clientId) : null,
         timestamp: new Date().toISOString(),
       };
       messages.push(message);

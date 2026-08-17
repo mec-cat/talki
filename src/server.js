@@ -17,7 +17,11 @@ io.on('connection', (socket) => {
 
   socket.on('chat:message', (payload, ack) => {
     try {
-      const message = store.add({ user: payload?.user, text: payload?.text });
+      const message = store.add({
+        user: payload?.user,
+        text: payload?.text,
+        clientId: payload?.clientId,
+      });
       io.emit('chat:message', message);
       if (typeof ack === 'function') {
         ack({ ok: true, message });

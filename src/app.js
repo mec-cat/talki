@@ -22,7 +22,11 @@ export function createApp(store) {
 
   app.post('/api/messages', (req, res) => {
     try {
-      const message = store.add({ user: req.body?.user, text: req.body?.text });
+      const message = store.add({
+        user: req.body?.user,
+        text: req.body?.text,
+        clientId: req.body?.clientId,
+      });
       res.status(201).json({ message });
     } catch (err) {
       res.status(400).json({ error: err.message });

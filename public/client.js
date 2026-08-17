@@ -2,6 +2,13 @@
 (() => {
   const socket = io();
 
+  // Unique per browser tab (kept in memory, not localStorage) so that two
+  // tabs on the same origin still align their own vs others' messages
+  // correctly, even if they happen to share the same display name.
+  const clientId =
+    (window.crypto && window.crypto.randomUUID && window.crypto.randomUUID()) ||
+    `c-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
   const messagesEl = document.getElementById('messages');
   const composer = document.getElementById('composer');
   const nameInput = document.getElementById('nameInput');
@@ -25,7 +32,7 @@
 
   function renderMessage(msg) {
     const wrapper = document.createElement('div');
-    const isSelf = msg.user === currentUser();
+    const isSelf = msg.clientId === clientId;
     wrapper.className = `message${isSelf ? ' message--self' : ''}`;
 
     const meta = document.createElement('div');
@@ -72,7 +79,7 @@
       return;
     }
     localStorage.setItem('talki:name', currentUser());
-    socket.emit('chat:message', { user: currentUser(), text });
+    socket.emit('chat:message', { user: currentUser(), text, clientId });
     textInput.value = '';
     textInput.focus();
   });

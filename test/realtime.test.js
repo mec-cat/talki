@@ -44,11 +44,16 @@ test('a message from one client is broadcast to another client in real time', as
       receiver.on('chat:message', resolve);
     });
 
-    sender.emit('chat:message', { user: 'alice', text: 'ping over the wire' });
+    sender.emit('chat:message', {
+      user: 'alice',
+      text: 'ping over the wire',
+      clientId: 'sender-tab',
+    });
 
     const msg = await received;
     assert.equal(msg.user, 'alice');
     assert.equal(msg.text, 'ping over the wire');
+    assert.equal(msg.clientId, 'sender-tab');
   } finally {
     sender.close();
     receiver.close();
